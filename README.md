@@ -370,3 +370,54 @@ Une grande partie du code des tâches 6 et 7 et leurs tests ont été écrits av
 - les modifications de `features.py`, `models.py`, `wandb_tracking.py` et `Jalon2_tache2_features.py` (séries, prolongations, nouvelles caractéristiques).
 
 L'équipe a relu, réédité, exécuté et validé ce code et reste responsable de son contenu.
+
+
+## Tâche 8 — Comparaison avec TabFM
+
+Cette tâche compare TabFM aux modèles évalués à la tâche 7, notamment le modèle XGBoost réglé à la tâche 5 et le modèle HistGradientBoosting de la tâche 6. Les modèles sont évalués sur les tirs de la saison 2023-2024, séparément pour la saison régulière et les séries éliminatoires.
+### Fichiers
+
+| Fichier | Contenu |
+|---|---|
+| `milestone2_tache8.ipynb` | Préparation des données, prédictions et comparaison des modèles |
+| `milestone2_outputs/task8/metrics.csv` | Métriques des modèles pour les deux ensembles de test |
+| `milestone2_outputs/task8/figures/` | Huit figures comparant les modèles : quatre pour la saison régulière et quatre pour les séries |
+| `milestone2_outputs/task8/*_xgb_predictions.csv` | Probabilités prédites par le modèle XGBoost réentraîné |
+| `milestone2_outputs/task8/*_tabfm_predictions.csv` | Probabilités prédites par TabFM |
+| `milestone2_outputs/task8/timings.json` | Temps mesurés et paramètres de l'expérience |
+
+### Configuration de l'expérience
+
+TabFM est utilisé avec les paramètres suivants :
+
+- `max_num_rows = 1000`
+- `n_estimators = 2`
+- Taille des lots de prédiction : `64`
+- Appareil utilisé : GPU NVIDIA GeForce RTX 3060 Laptop
+
+Le modèle XGBoost a été réentraîné avec les meilleurs hyperparamètres de la tâche 5. Les autres prédictions de référence proviennent de la tâche 7.
+
+### Résultats
+
+| Ensemble | Modèle | AUC ↑ | Log loss ↓ | Brier ↓ |
+|---|---|---:|---:|---:|
+| Saison régulière | XGBoost | 0,7539 | 0,2896 | 0,0841 |
+| Saison régulière | TabFM | 0,7080 | 0,3086 | 0,0877 |
+| Séries éliminatoires | XGBoost | 0,7453 | 0,2929 | 0,0845 |
+| Séries éliminatoires | TabFM | 0,6867 | 0,3149 | 0,0886 |
+
+Dans cette configuration, XGBoost obtient une AUC plus élevée ainsi que des scores de log loss et de Brier plus faibles que TabFM sur les deux ensembles. Ces résultats décrivent l'expérience réalisée avec les paramètres indiqués ci-dessus.
+
+La comparaison porte sur **79 483 tirs en saison régulière** et **4 949 tirs en séries**. Deux tirs présents dans le jeu de test de saison régulière sont absents du fichier de prédictions de référence utilisé pour aligner les modèles; ils sont donc exclus de cette comparaison.
+
+### Suivi Weights & Biases
+
+L'expérience `task8_tabfm_comparison` contient le tableau des métriques, les figures, les paramètres et les temps enregistrés.
+
+[Lien vers l'expérience W&B](https://forge.coreweave.com/wandb/IFT3700-2026-10/ift3700-milestone-2/runs/y76326gr)
+
+### Exécution
+
+Ouvrir `milestone2_tache8.ipynb` depuis la racine du dépôt et sélectionner l'environnement Python du projet comme noyau Jupyter. Le notebook utilise les données brutes du projet et les prédictions de référence de la tâche 7.
+
+L'exécution de TabFM nécessite son installation et une version de PyTorch adaptée à l'appareil utilisé. Les poids du modèle sont téléchargés lors de leur première utilisation. La prédiction complète peut prendre plusieurs dizaines de minutes selon le matériel.
