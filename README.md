@@ -421,3 +421,15 @@ L'expérience `task8_tabfm_comparison` contient le tableau des métriques, les f
 Ouvrir `milestone2_tache8.ipynb` depuis la racine du dépôt et sélectionner l'environnement Python du projet comme noyau Jupyter. Le notebook utilise les données brutes du projet et les prédictions de référence de la tâche 7.
 
 L'exécution de TabFM nécessite son installation et une version de PyTorch adaptée à l'appareil utilisé. Les poids du modèle sont téléchargés lors de leur première utilisation. La prédiction complète peut prendre plusieurs dizaines de minutes selon le matériel.
+
+## Déclaration d'utilisation de l'IA
+Plusieurs parties du notebook `milestone2_tache8.ipynb` ont été écrites avec l’aide de ChatGPT 6.1Terra, notamment les sections suivantes :
+
+- la configuration de TabFM avec PyTorch et CUDA et la génération des prédictions par lots de 64 tirs ;
+- le réentraînement de XGBoost avec les hyperparamètres retenus à la tâche 5 ;
+- l’alignement des prédictions par `game_id` et `event_id` pour comparer les modèles sur les mêmes tirs que ceux de la tâche 7 ;
+- la vérification des métriques à partir des fichiers de prédictions, la génération des huit figures et l’enregistrement des résultats dans Weights & Biases.
+
+L'équipe a relu, réédité, exécuté et validé ce code et reste responsable de son contenu.
+
+
