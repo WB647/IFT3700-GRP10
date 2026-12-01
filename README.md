@@ -263,6 +263,15 @@ Pour tester sans envoyer de données à W&B : `WANDB_MODE=offline python milesto
 
 Chaque modèle est enregistré dans W&B comme une expérience (`logreg_distance`, `logreg_angle`, `logreg_distance_angle`) avec l'exactitude, l'AUC et le modèle en artefact.
 
+## Déclaration d'utilisation de l'IA (tâches 2 et 3)
+
+Le code des tâches 2 et 3 de l'étape 2 a été écrit avec l'aide de Claude (Anthropic), plus précisément avec le modèle Sonnet 5.5 :
+- `milestone2/Jalon2_tache2_features.py` (distance, angle, filet désert, figures) ;
+- `milestone2/Jalon2_tache3_baseline.py` (régressions logistiques, suivi W&B, figures) ;
+- les sections « Tâches 2 et 3 » de ce `README.md`.
+
+L'équipe a relu, réédité, exécuté et validé ce code et reste responsable de son contenu.
+
 ---
 
 ## Étape 2 — Tâches 4 et 5
