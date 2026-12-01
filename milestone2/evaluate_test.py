@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import log_loss, roc_auc_score
 
-from Jalon2_tache2_features import add_features
+from milestone2.Jalon2_tache2_features import add_features
 from tache3_tidydata import game_to_df
 
 from .evaluation import KEY_COLUMNS, probability_metrics, save_predictions

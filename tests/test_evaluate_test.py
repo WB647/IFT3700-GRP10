@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from sklearn.linear_model import LogisticRegression
 
-from Jalon2_tache2_features import add_features
+from milestone2.Jalon2_tache2_features import add_features
 from milestone2.evaluate_test import (
     build_test_sets,
     evaluate,

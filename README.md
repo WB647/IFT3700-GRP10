@@ -202,8 +202,8 @@ Le code a ensuite été compris et vérifié à l'aide des tests et des validati
 ### Reproduire les tâches 2 à 5 avec le suivi en ligne
 
 ```bash
-python Jalon2_tache2_features.py
-python Jalon2_tache3_baseline.py
+python milestone2/Jalon2_tache2_features.py
+python milestone2/Jalon2_tache3_baseline.py
 python -m milestone2.generate_features --dataset --data-dir data/raw --output-dir milestone2_outputs --wandb-mode online --wandb-project ift3700-milestone-2
 python -m milestone2.train_xgboost --dataset milestone2_outputs/task4_features_2016_2022.csv.gz --output-dir milestone2_outputs --tuning-iterations 8 --cv 3 --wandb-mode online --wandb-project ift3700-milestone-2
 ```
@@ -212,6 +212,58 @@ python -m milestone2.train_xgboost --dataset milestone2_outputs/task4_features_2
 
 ---
 
+
+## Étape 2 — Tâches 2 et 3
+
+Le dossier `milestone2/` contient aussi `Jalon2_tache2_features.py` (caractéristiques de base et figures de la tâche 2) et `Jalon2_tache3_baseline.py` (modèles de base de la tâche 3). Les commandes se lancent depuis la racine du dépôt.
+
+### Tâche 2 – Ingénierie des caractéristiques I
+
+Le script construit le jeu de données des tirs (saisons régulières 2016-2017 à 2022-2023) avec la distance et l'angle par rapport au filet, le but (0/1) et le filet désert (0/1), puis produit les figures demandées. La saison 2023-2024 (jeu de test) n'est jamais lue.
+
+Prérequis : avoir téléchargé les données (`python download_nhl_data.py`, fichiers dans `data/raw/<saison>/`) et avoir `tache3_tidydata.py` à la racine du projet.
+
+```bash
+python milestone2/Jalon2_tache2_features.py
+```
+
+Le script affiche le nombre d'événements sans `homeTeamDefendingSide`, le nombre de valeurs manquantes (distance, angle, filet désert) et les buts suspects (distance de plus de 100 pieds sur un filet non désert), à vérifier à la main sur la vidéo.
+
+| Fichier | Contenu |
+|---|---|
+| `data/etape2_shots_train.csv` | Jeu de données des tirs (dossier `data/` non suivi par git) |
+| `figures/etape2_t2_q1_distance_hist.png` | Histogramme de la distance (buts et non-buts) |
+| `figures/etape2_t2_q1_angle_hist.png` | Histogramme de l'angle (buts et non-buts) |
+| `figures/etape2_t2_q1_distance_angle_2d.png` | Histogramme 2D distance et angle |
+| `figures/etape2_t2_q2_goal_rate_distance.png` | Taux de buts selon la distance |
+| `figures/etape2_t2_q2_goal_rate_angle.png` | Taux de buts selon l'angle |
+| `figures/etape2_t2_q3_goals_empty_net.png` | Buts selon la distance, filet désert ou non |
+
+`homeTeamDefendingSide` est absent pour une partie des événements (anciennes saisons). Le sens d'attaque de chaque équipe est donc déduit, pour chaque partie et chaque période, du côté où elle prend la plupart de ses tirs.
+
+### Tâche 3 – Modèles de base
+
+Trois régressions logistiques (distance, angle, distance et angle) sont entraînées sur les saisons 2016-2017 à 2021-2022 et évaluées sur la saison 2022-2023 (validation). Elles sont comparées à un classificateur aléatoire.
+
+Prérequis : avoir lancé la tâche 2 (le script lit `data/etape2_shots_train.csv`) et avoir accès à l'équipe W&B `IFT3700-2026-10`.
+
+```bash
+python milestone2/Jalon2_tache3_baseline.py
+```
+
+Pour tester sans envoyer de données à W&B : `WANDB_MODE=offline python milestone2/Jalon2_tache3_baseline.py`.
+
+| Fichier | Contenu |
+|---|---|
+| `data/models/*.joblib` | Les 3 modèles (non suivis par git) |
+| `figures/etape2_t3_roc.png` | Courbes ROC |
+| `figures/etape2_t3_goal_rate.png` | Taux de buts selon le centile de probabilité |
+| `figures/etape2_t3_cumulative_goals.png` | Proportion cumulée de buts |
+| `figures/etape2_t3_reliability.png` | Diagramme de fiabilité (calibration) |
+
+Chaque modèle est enregistré dans W&B comme une expérience (`logreg_distance`, `logreg_angle`, `logreg_distance_angle`) avec l'exactitude, l'AUC et le modèle en artefact.
+
+---
 
 ## Étape 2 — Tâches 4 et 5
 
