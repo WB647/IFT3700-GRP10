@@ -1,13 +1,15 @@
+import sys
 from pathlib import Path
- 
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LogNorm
- 
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 from tache3_tidydata import DATA_DIR, season_to_df
- 
-ROOT = Path(__file__).resolve().parent
+
 NET_X = 89  # the goal line is 89 feet from the center of the rink
  
  

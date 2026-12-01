@@ -11,7 +11,7 @@ from sklearn.calibration import CalibrationDisplay
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, auc, roc_auc_score, roc_curve
  
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "ift3700-milestone-2"  # the Wandb workspace comes from the WANDB_ENTITY environment variable
 MODELS = {"distance": ["distance"], "angle": ["angle"], "distance_angle": ["distance", "angle"]}
  
