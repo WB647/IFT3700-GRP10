@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 from dotenv import load_dotenv
 load_dotenv()
  
@@ -40,7 +41,11 @@ def train_model(name, features, train, val):
     path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(clf, path)
     logged = run.log_artifact(str(path), name=f"logreg_{name}", type="model")
-    run.link_artifact(logged, target_path=f"wandb-registry-model/logreg_{name}", aliases=["baseline"])
+    
+    try:
+        run.link_artifact(logged, target_path=f"wandb-registry-model/logreg_{name}", aliases=["baseline"])
+    except Exception as e:  # pas de droit d'écriture dans le registre, ou mode hors ligne
+        print(f"Lien au registre impossible pour {name} : {e}")
     run.finish()
     return proba
  
