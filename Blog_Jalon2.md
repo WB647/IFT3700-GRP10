@@ -297,3 +297,71 @@ Pour le modèle hgb_v2, on observe des valeurs similaires à celles obtenues ave
 Comme pour la saison régulière, on remarque que le classement original en AUC comme en log loss est le même qu'à la tâche 6 : hgb_v2 > xgb_tuned_full > logreg_distance_angle > logreg_distance > logreg_angle.
 Les ratios restent bons : 1,021 pour hgb_v2, 1,002 pour xgb_tuned_full, de 0,893 à 0,939 pour les régressions logistiques, qui sous-estiment toujours. Par contre, pour le modèle final et xgb_tuned_full, on remarque une ECE plus élevée (0,0177 et 0,0233 respectivement).
 La généralisation aux séries est comparable pour les deux modèles à arbres, en particulier hgb_v2. La légère baisse des régressions logistiques n'est pas vraiment démontrable avec 88 matchs.
+
+# Tâche 8 - Comparaison de TabFM et de XGBoost
+
+## Objectif et point de départ
+
+Un modèle préentraîné sur des données tabulaires peut-il mieux estimer la probabilité de but que le XGBoost de la tâche 5 ? Pour répondre à cette question, nous avons comparé TabFM et XGBoost sur les tirs de la saison 2023-2024. Comme à la tâche 7, nous présentons séparément les résultats de la saison régulière et des séries éliminatoires.
+
+## Modèles et données de test
+
+Nous avons repris les caractéristiques de la tâche 4, dont la distance au filet, l’angle du tir et la présence d’un rebond. Nous avons réentraîné XGBoost avec les hyperparamètres retenus à la tâche 5. Les résultats de XGBoost présentés ci-dessous proviennent de ce nouvel entraînement, ce qui explique la différence avec les valeurs rapportées à la tâche 7.
+
+Pour TabFM, nous avons limité le contexte à 1 000 observations et utilisé deux estimateurs. Nous avons produit les prédictions par lots de 64 tirs sur un GPU NVIDIA GeForce RTX 3060 Laptop. Les figures incluent aussi les trois régressions logistiques et le modèle `hgb_v2` de la tâche 7 pour situer les résultats de TabFM par rapport aux autres modèles du projet.
+
+Nous avons aligné les prédictions par match et par événement (`game_id`, `event_id`) pour comparer tous les modèles sur les mêmes tirs. Deux des 79 485 tirs de saison régulière étaient absents du fichier de référence de la tâche 7. La comparaison porte donc sur **79 483 tirs en saison régulière** et sur **4 949 tirs en séries éliminatoires**.
+
+## Métriques
+
+Nous reprenons les métriques des tâches 6 et 7. La **log loss** et le **score de Brier** mesurent la qualité des probabilités prédites. L’**AUC** indique dans quelle mesure le modèle classe les tirs qui ont donné un but devant ceux qui n’en ont pas donné. L’**ECE** mesure l’écart de calibration par groupes de tirs. Enfin, le **ratio xG / buts** compare le total de buts attendus au total observé. Un ratio de 1 correspond au bon total.
+
+## Saison régulière
+
+### Figures
+
+![Courbes ROC en saison régulière](milestone2_outputs/task8/figures/task8_regular_roc_auc.png)
+![Calibration en saison régulière](milestone2_outputs/task8/figures/task8_regular_reliability.png)
+![Buts cumulés en saison régulière](milestone2_outputs/task8/figures/task8_regular_cumulative_goals.png)
+![Taux de buts par percentile en saison régulière](milestone2_outputs/task8/figures/task8_regular_goal_rate_percentile.png)
+
+### Données de test 2023-2024, saison régulière
+
+| Modèle | AUC ↑ | Log loss ↓ | Brier ↓ | ECE ↓ | xG / buts |
+|---|---:|---:|---:|---:|---:|
+| hgb_v2 (modèle final de la tâche 6) | 0.7634 | 0.2818 | 0.0816 | 0.0142 | 1.025 |
+| XGBoost réentraîné | 0.7539 | 0.2895 | 0.0841 | 0.0119 | 0.989 |
+| TabFM | 0.7080 | 0.3086 | 0.0877 | 0.0224 | 0.803 |
+
+### Analyse
+
+Sur les 79 483 tirs de saison régulière, XGBoost obtient une log loss de 0,2895, contre 0,3086 pour TabFM. Il classe aussi mieux les tirs. Si l’on prend au hasard un tir qui a donné un but et un tir qui n’en a pas donné, XGBoost attribue la probabilité la plus élevée au premier dans environ 75 % des cas, contre 71 % pour TabFM.
+
+La différence se voit aussi sur les **8 085 buts observés**. La somme des probabilités de TabFM représente environ 80 % de ce total, contre 99 % pour XGBoost. TabFM sous-estime donc le nombre de buts d’environ un cinquième. Parmi les modèles du tableau, `hgb_v2` conserve la meilleure AUC et la plus faible log loss, tandis que XGBoost obtient la plus faible erreur de calibration.
+
+## Séries éliminatoires
+
+### Figures
+
+![Courbes ROC en séries éliminatoires](milestone2_outputs/task8/figures/task8_playoffs_roc_auc.png)
+![Calibration en séries éliminatoires](milestone2_outputs/task8/figures/task8_playoffs_reliability.png)
+![Buts cumulés en séries éliminatoires](milestone2_outputs/task8/figures/task8_playoffs_cumulative_goals.png)
+![Taux de buts par percentile en séries éliminatoires](milestone2_outputs/task8/figures/task8_playoffs_goal_rate_percentile.png)
+
+### Données de test 2023-2024, séries éliminatoires
+
+| Modèle | AUC ↑ | Log loss ↓ | Brier ↓ | ECE ↓ | xG / buts |
+|---|---:|---:|---:|---:|---:|
+| hgb_v2 (modèle final de la tâche 6) | 0.7577 | 0.2822 | 0.0809 | 0.0177 | 1.021 |
+| XGBoost réentraîné | 0.7453 | 0.2929 | 0.0845 | 0.0238 | 0.979 |
+| TabFM | 0.6867 | 0.3149 | 0.0886 | 0.0261 | 0.805 |
+
+### Analyse
+
+Sur les 4 949 tirs des séries, XGBoost conserve son avantage sur TabFM en AUC (0,7453 contre 0,6867) et en log loss (0,2929 contre 0,3149). Le total de buts donne une interprétation concrète de cet écart. Pour **504 buts marqués**, la somme des probabilités donne environ **493 buts attendus pour XGBoost** et **406 pour TabFM**. TabFM sous-estime ainsi le total de 98 buts, une sous-estimation proportionnellement très proche de celle observée en saison régulière. Le modèle `hgb_v2` conserve la plus faible log loss des trois modèles sur cet ensemble.
+
+## Temps de calcul et conclusion
+
+Sur notre RTX 3060 Laptop, TabFM a pris environ **29 min 40 s** pour produire les prédictions de saison régulière et **2 min 03 s** pour celles des séries. Ces durées correspondent à la prédiction par lots de 64 tirs. La préparation du contexte a pris environ 16 secondes supplémentaires.
+
+Dans la configuration testée, **XGBoost a mieux classé les tirs que TabFM et a estimé plus fidèlement le nombre total de buts**, en saison régulière comme en séries. Le principal écart observé pour TabFM est la sous-estimation du total de buts, d’environ 20 % sur les deux ensembles. Une prochaine expérience pourrait reprendre les mêmes tirs avec un contexte plus grand pour vérifier si la qualité des probabilités s’améliore et mesurer le temps de calcul supplémentaire.
