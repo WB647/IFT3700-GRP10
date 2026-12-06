@@ -11,3 +11,4 @@ wandb
 joblib
 xgboost
 python-dotenv
+streamlit
