@@ -525,3 +525,81 @@ Les tests (`tests/milestone3/test_game_client.py`) et fonction `_attack_directio
 la conception générale de ce fichier reste le travail de l'équipe.
 
 L'équipe a relu, exécuté et validé ce code et reste responsable de son contenu.
+
+---
+
+## Étape 3 — Tâche 2A : chargement des modèles 
+
+Le module `milestone3/tache2A_model_loader.py` charge localement les modèles de régression logistique enregistrés dans le registre de modèles W&B à l'étape 2. Il permet de changer de modèle pendant l'exécution de l'application, sans redémarrage, puis de produire la probabilité qu'un tir soit un but.
+
+Conformément aux consignes de la tâche 2A, cette implémentation concerne les modèles de base suivants :
+
+- `logreg_distance`, qui utilise uniquement la distance du tir;
+- `logreg_angle`, qui utilise uniquement l'angle du tir;
+- `logreg_distance_angle`, qui utilise la distance et l'angle.
+
+### Fonctions disponibles
+
+#### `download_registry_model(workspace, model, version)`
+
+Cette fonction construit le nom W&B sous la forme `<workspace>/<model>:<version>`, puis :
+
+1. vérifie si le modèle existe déjà dans le cache local `data/registry_models/`;
+2. charge directement le fichier `.joblib` s'il est déjà téléchargé;
+3. sinon, télécharge l'artefact depuis le registre W&B et le place dans le cache;
+4. remplace le modèle actuellement chargé seulement si le nouveau modèle a été chargé avec succès.
+
+La fonction retourne `True` lorsque le modèle est chargé et devient le modèle courant. En cas d'échec — modèle inexistant, problème d'authentification, erreur réseau ou artefact invalide — elle retourne `False` et conserve le modèle précédent. Chaque étape est écrite dans les logs avec le module standard `logging`.
+
+#### `predict(X)`
+
+Cette fonction reçoit les caractéristiques déjà préparées dans un format compatible avec scikit-learn. Elle appelle `predict_proba(X)` sur le modèle courant et retourne, pour chaque tir, la probabilité de la classe « but ».
+
+Si aucun modèle n'a encore été chargé, elle écrit une erreur dans les logs et lève une `RuntimeError`. Le module ne contient aucun prétraitement propre à un modèle : les colonnes attendues doivent être sélectionnées avant l'appel à `predict`.
+
+### Configuration
+
+Installer les dépendances depuis la racine du dépôt :
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Créer ensuite un fichier `.env` à la racine du projet. Ce fichier est exclu de Git et ne doit jamais être publié :
+
+```text
+WANDB_API_KEY=<votre_clé_W&B>
+WANDB_ENTITY=IFT3700-2026-10
+```
+
+Les modèles utilisés par le script se trouvent dans l'espace et le projet suivants :
+
+```text
+IFT3700-2026-10/ift3700-milestone-2
+```
+
+### Vérification manuelle
+
+Le fichier `milestone3/tache2A_test_loader.py` fournit un exemple d'utilisation avec quelques tirs provenant de `data/etape2_shots_train.csv`. Depuis la racine du dépôt :
+
+```bash
+python milestone3/tache2A_test_loader.py
+```
+
+Le script effectue les vérifications suivantes :
+
+1. chargement de `logreg_distance` et prédiction avec la distance;
+2. remplacement par `logreg_distance_angle` sans redémarrer le programme;
+3. tentative de chargement d'un modèle inexistant;
+4. confirmation que le dernier modèle valide reste utilisable après cet échec.
+
+Le fichier `data/etape2_shots_train.csv` doit avoir été produit à l'étape 2 et l'utilisateur doit avoir accès au registre W&B de l'équipe.
+
+### Fichiers concernés
+
+| Fichier | Rôle |
+|---|---|
+| `milestone3/tache2A_model_loader.py` | Téléchargement, cache, changement de modèle et prédictions. |
+| `milestone3/tache2A_test_loader.py` | Exemple de vérification manuelle des cas principaux. |
+| `data/registry_models/` | Cache local des modèles téléchargés; ce dossier est exclu de Git par la règle `data/`. |
+
