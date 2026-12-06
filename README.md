@@ -493,4 +493,35 @@ Plusieurs parties du notebook `milestone2_tache8.ipynb` ont été écrites avec 
 
 L'équipe a relu, réédité, exécuté et validé ce code et reste responsable de son contenu.
 
+---
 
+## Étape 3 — Tâche 1 : client de jeu en direct
+
+Le client `milestone3/tache1_game_client.py` interroge le play-by-play d'un match (`https://api-web.nhle.com/v1/gamecenter/<game_id>/play-by-play`) et ne traite que les tirs qu'il n'a pas encore vus.
+
+### Fonctionnement
+
+- **Tracker :** le client garde l'ensemble des `eventId` déjà traités (`client.seen`). À chaque ping, il télécharge le match complet, retire les tirs déjà vus et traite les nouveaux. Changer de `game_id` remet le tracker à zéro.
+- **Caractéristiques de base** (mêmes formules que `add_features` dans `milestone2/Jalon2_tache2_features.py` et mêmes noms de colonnes que les régressions logistiques) :
+  - `distance` et `angle` par rapport au filet visé par le tir ;
+  - `is_goal` (0 ou 1) ;
+  - `empty_net` (0 ou 1), calculé avec le `situationCode` et `eventOwnerTeamId` (les valeurs inconnues valent 0).
+- **Sens d'attaque :** trouvé tir par tir : `zoneCode` du tir puis `homeTeamDefendingSide` puis, en dernier recours, la médiane des x de l'équipe dans la période, calculée sur tous les tirs reçus jusqu'ici.
+- **Lot renvoyé :** `ping_game` renvoie le prochain lot de tirs à passer au modèle. Ces tirs sont ajoutés au tracker et ne seront plus renvoyés.
+- **Erreurs :** un `game_id` invalide ou une erreur réseau n'interrompent pas l'application. Le message est écrit dans les logs (`logging`) et dans `client.last_error`, et le tracker ne change pas.
+- `tache3_tidydata.py` a une nouvelle fonction `game_dict_to_df(game)`, qui fait la même chose que `game_to_df(path)` à partir du JSON déjà chargé ; `game_to_df` l'appelle et son résultat ne change pas.
+
+### Tests
+
+```bash
+python -m pytest tests/milestone3 -q
+```
+
+Les tests n'appellent pas l'API : une fausse session renvoie des états successifs d'un match. Les tests vérifient la requête, le filtrage des tirs déjà traités , les caractéristiques (comparées à `add_features` de l'étape 2), le filet désert, le sens d'attaque, la compatibilité avec un modèle chargé par `tache2A_model_loader`, et la gestion des erreurs. Si `data/raw/20222023/2022030411.json` est présent, un test rejoue aussi ce vrai match par tranches de 25 événements.
+
+### Déclaration d'utilisation de l'IA (étape 3, tâche 1)
+
+Les tests (`tests/milestone3/test_game_client.py`) et fonction `_attack_direction` du fichier `tach1_game_client.py` ont été écrits avec l'aide de Claude, plus specifiquement le modèle Opus 5.5. Le modèle a également changé quelques lignes de code dans le fichier `tach1_game_client.py` mais 
+la conception générale de ce fichier reste le travail de l'équipe.
+
+L'équipe a relu, exécuté et validé ce code et reste responsable de son contenu.

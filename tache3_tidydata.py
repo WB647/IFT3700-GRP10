@@ -9,6 +9,12 @@ DATA_DIR = Path(__file__).resolve().parent / "data" / "raw"
 def game_to_df(path):
     #Convert the shots and goals of one game JSON file into a DataFrame (one row per event).
     game = json.loads(Path(path).read_text(encoding="utf-8"))
+    return game_dict_to_df(game)
+
+
+def game_dict_to_df(game):
+    #Meme fonction que game_to_df, mais pour un dictionnaire de jeu déjà chargé (p. ex. le JSON retourné par l'API de la LNH).
+    #Ajouté dans le jalon 3 (tâche 1) pour que le client de match en direct puisse réutiliser ce code.
     home, away = game["homeTeam"], game["awayTeam"]
  
     # Player names are not in the events, only in rosterSpots.
@@ -80,4 +86,3 @@ if __name__ == "__main__":
     print("buts :", df["is_goal"].sum())
     print("filets déserts :", df["empty_net"].sum())
     print("gardien manquant sans filet désert :", (df["goalie"].isna() & ~df["empty_net"]).sum())
- 
