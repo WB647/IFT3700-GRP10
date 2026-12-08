@@ -603,3 +603,47 @@ Le fichier `data/etape2_shots_train.csv` doit avoir été produit à l'étape 2 
 | `milestone3/tache2A_test_loader.py` | Exemple de vérification manuelle des cas principaux. |
 | `data/registry_models/` | Cache local des modèles téléchargés; ce dossier est exclu de Git par la règle `data/`. |
 
+## Étape 3 — Tâche 3 : application Streamlit
+
+L’application `streamlit_app.py` affiche le score et les buts espérés (xG) des deux équipes pour un match de la LNH. Elle utilise le client de jeu de la tâche 1 pour récupérer les tirs et le chargeur de modèles de la tâche 2A pour estimer la probabilité de but de chaque tir.
+
+### Fonctionnement
+
+- **Choix du modèle.** Dans la barre latérale, saisir l’espace de travail W&B, le nom du modèle et sa version, puis cliquer sur **Télécharger le modèle**. Le nom du modèle actif apparaît sous le bouton.
+- **Requête de match.** Saisir un identifiant de match et cliquer sur **Requête jeu**. Le tableau de bord affiche les deux équipes, la période, le temps restant et le score. Pour chaque équipe, il affiche aussi la somme des probabilités de but de ses tirs (xG) et l’écart `xG − buts marqués`.
+- **Détail des tirs.** Le tableau **Tirs du match** présente les caractéristiques de chaque tir, sa probabilité de but et le modèle utilisé. Un tir dont les caractéristiques sont insuffisantes reste visible dans le tableau et est exclu du total des xG.
+- **Mise à jour.** Une nouvelle requête pour le même match conserve les prédictions précédentes. Seuls les nouveaux tirs sont évalués avec le modèle actif. Si l’utilisateur change de match, le suivi reprend pour le nouvel identifiant.
+
+### Configuration et lancement
+
+Configurer l’accès à W&B comme indiqué à la tâche 2A. Depuis la racine du dépôt, installer les dépendances et lancer l’application :
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
+
+Ouvrir l’adresse locale affichée dans le terminal. Les valeurs proposées par défaut sont `IFT3700-2026-10/ift3700-milestone-2` pour l’espace de travail, `logreg_distance_angle` pour le modèle et `latest` pour la version.
+
+### Vérification manuelle
+
+Les vérifications suivantes ont été effectuées dans une même session :
+
+1. Charger `logreg_distance_angle` et interroger le match `2021020329`. Le modèle évalue 57 tirs. Le tableau de bord affiche une victoire de Washington 4 à 2 contre la Caroline et des xG de 2,10 et 2,86 respectivement.
+2. Cliquer de nouveau sur **Requête jeu** pour ce match terminé. Le terminal affiche `aucun nouveau tir (57 déjà traités)`. Le nombre de tirs et les totaux de xG restent identiques.
+3. Charger `logreg_distance`, puis interroger le match `2022030411`. Le suivi du match précédent est remis à zéro et le nouveau modèle évalue les 69 tirs de la rencontre entre la Floride et Vegas.
+4. Charger `logreg_angle` et revenir au match `2021020329`. Les 57 tirs sont évalués avec ce modèle. Le score reste de 4 à 2 et les xG passent à 2,27 pour Washington et à 3,19 pour la Caroline.
+
+### Fichiers concernés
+
+| Fichier | Rôle |
+|---|---|
+| `streamlit_app.py` | Interface Streamlit, suivi des prédictions et affichage du tableau de bord. |
+| `requirements.txt` | Ajout de la dépendance `streamlit`. |
+| `milestone3/tache1_game_client.py` | Client de la tâche 1 utilisé pour récupérer les données du match et repérer les nouveaux tirs. |
+| `milestone3/tache2A_model_loader.py` | Module de la tâche 2A utilisé pour charger le modèle choisi et prédire les probabilités de but. |
+
+### Déclaration d’utilisation de l’IA (étape 3, tâche 3)
+
+ChatGPT a aidé à écrire `streamlit_app.py`, notamment pour intégrer le client de jeu et le chargeur de modèles à l’interface Streamlit, conserver les prédictions entre deux requêtes et afficher les xG par équipe. Le fonctionnement de l’application a été vérifié localement avec les trois modèles et les deux matchs décrits ci-dessus.
+
